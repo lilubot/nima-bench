@@ -1,0 +1,7 @@
+*/data/
+*.lbug
+*.json
+!*/results_*.json
+__pycache__/
+*.pyc
+.env
