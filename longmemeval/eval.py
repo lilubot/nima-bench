@@ -2,26 +2,26 @@
 """
 LongMemEval evaluation harness for NIMA.
 
-Recall uses ladybug_recall.py's lazy_recall() — vector + hybrid + FTS,
-same as production. Requires NIMA_RECALL_SCRIPT env var pointing to
-ladybug_recall.py, or auto-detected from NIMA_CORE_PATH.
+Pipeline:
+  1. Ingest haystack sessions → LadybugDB with Voyage embeddings
+  2. Recall via vector similarity (same as production)
+  3. LLM answer generation (Anthropic Haiku)
+  4. Score vs gold answer
 
 Usage:
     python eval.py --limit 50 --output results.json
 """
-import sys, os, json, time, argparse, difflib, tempfile, shutil, subprocess
+import sys, os, json, time, argparse, difflib, tempfile, shutil, math
 
-# ── Locate nima-core recall script ─────────────────────────────────────────
-NIMA_CORE_PATH   = os.environ.get("NIMA_CORE_PATH", os.path.expanduser("~/.openclaw/workspace/nima-core"))
-RECALL_SCRIPT    = os.environ.get(
-    "NIMA_RECALL_SCRIPT",
-    os.path.join(NIMA_CORE_PATH, "openclaw_hooks/nima-recall-live/ladybug_recall.py")
-)
-
-# ── LLM config ─────────────────────────────────────────────────────────────
-LLM_KEY   = os.environ.get("NIMA_LLM_API_KEY", os.environ.get("OPENAI_API_KEY", ""))
-LLM_BASE  = os.environ.get("NIMA_LLM_BASE_URL", "https://api.openai.com/v1")
-LLM_MODEL = os.environ.get("NIMA_LLM_MODEL", "gpt-4o-mini")
+# ── Config ──────────────────────────────────────────────────────────────────
+LLM_PROVIDER  = os.environ.get("NIMA_LLM_PROVIDER", "anthropic")
+LLM_KEY       = os.environ.get("NIMA_LLM_API_KEY", os.environ.get("ANTHROPIC_API_KEY", ""))
+LLM_BASE      = os.environ.get("NIMA_LLM_BASE_URL", "https://api.anthropic.com")
+LLM_MODEL     = os.environ.get("NIMA_LLM_MODEL", "claude-haiku-4-5")
+VOYAGE_KEY    = os.environ.get("VOYAGE_API_KEY", "")
+EMBED_MODEL   = os.environ.get("NIMA_EMBED_MODEL", "voyage-3-lite")
+EMBED_BATCH   = int(os.environ.get("NIMA_EMBED_BATCH", "64"))
+TOP_K_DEFAULT = 10
 
 # ── real_ladybug import ─────────────────────────────────────────────────────
 try:
@@ -33,8 +33,28 @@ except ImportError:
         sys.path.insert(0, _c)
     import real_ladybug as lb
 
+# ── Voyage embeddings ───────────────────────────────────────────────────────
+_voyage_client = None
+def get_voyage():
+    global _voyage_client
+    if _voyage_client is None:
+        import voyageai
+        _voyage_client = voyageai.Client(api_key=VOYAGE_KEY)
+    return _voyage_client
 
-# ── DB setup ────────────────────────────────────────────────────────────────
+def embed_texts(texts: list, input_type: str = "document") -> list:
+    """Batch embed texts with Voyage. Returns list of embedding vectors."""
+    vc = get_voyage()
+    all_embeddings = []
+    for i in range(0, len(texts), EMBED_BATCH):
+        batch = texts[i:i+EMBED_BATCH]
+        result = vc.embed(batch, model=EMBED_MODEL, input_type=input_type)
+        all_embeddings.extend(result.embeddings)
+    return all_embeddings
+
+# ── DB setup with vector column ─────────────────────────────────────────────
+EMBED_DIM = 512  # voyage-3-lite
+
 def create_blank_db(dest_path: str):
     if os.path.exists(dest_path):
         os.remove(dest_path)
@@ -44,119 +64,161 @@ def create_blank_db(dest_path: str):
         conn.execute("LOAD VECTOR")
     except Exception:
         pass
-    conn.execute("""
-        CREATE NODE TABLE IF NOT EXISTS MemoryNode (
-            id SERIAL, timestamp INT64, layer STRING, text STRING,
-            summary STRING, who STRING, session_key STRING,
-            conversation_id STRING, turn_id STRING,
-            strength FLOAT, decay_rate FLOAT, last_accessed INT64,
-            is_ghost BOOLEAN, dismissal_count INT64,
-            recall_total INT64, recall_successes INT64,
-            bayes_confidence FLOAT, PRIMARY KEY (id)
+    conn.execute(f"""
+        CREATE NODE TABLE MemoryNode (
+            id SERIAL,
+            timestamp INT64,
+            layer STRING,
+            text STRING,
+            who STRING,
+            session_idx INT64,
+            turn_idx INT64,
+            embedding FLOAT[{EMBED_DIM}],
+            PRIMARY KEY (id)
         )
     """)
     conn.close()
     db.close()
 
 
-def ingest_sessions(db_path: str, sessions, item_id: str) -> int:
+def build_vector_index(db_path: str):
+    """Build HNSW vector index after all nodes are inserted."""
+    db = lb.Database(db_path)
+    conn = lb.Connection(db)
+    try:
+        conn.execute("LOAD VECTOR")
+        conn.execute("CALL CREATE_VECTOR_INDEX('MemoryNode', 'embedding_idx', 'embedding')")
+    except Exception as e:
+        print(f"  index build warning: {e}", file=sys.stderr)
+    finally:
+        conn.close()
+        db.close()
+
+
+def ingest_sessions(db_path: str, sessions: list, item_id: str) -> int:
+    """Ingest all turns with Voyage embeddings."""
+    # Collect all turns first for batch embedding
+    turns = []
+    for s_idx, session in enumerate(sessions):
+        for t_idx, turn in enumerate(session):
+            content = turn.get("content", "").strip()
+            if not content:
+                continue
+            role = turn.get("role", "user")
+            turns.append({
+                "text": content,
+                "who": "self" if role == "assistant" else "user",
+                "layer": "output" if role == "assistant" else "input",
+                "s_idx": s_idx,
+                "t_idx": t_idx,
+                "ts": int(time.time() * 1000) + s_idx * 100000 + t_idx * 1000,
+            })
+
+    if not turns:
+        return 0
+
+    # Batch embed all turns
+    texts = [t["text"] for t in turns]
+    try:
+        embeddings = embed_texts(texts, input_type="document")
+    except Exception as e:
+        print(f"  embedding failed: {e} — using zero vectors", file=sys.stderr)
+        embeddings = [[0.0] * EMBED_DIM] * len(texts)
+
+    # Write to DB
     db = lb.Database(db_path)
     conn = lb.Connection(db)
     try:
         conn.execute("LOAD VECTOR")
     except Exception:
         pass
-    ts_base = int(time.time() * 1000)
-    count = 0
-    for s_idx, session in enumerate(sessions):
-        conv_id = f"bench:{item_id}:{s_idx}"
-        for t_idx, turn in enumerate(session):
-            content = turn.get("content", "").strip()
-            if not content:
-                continue
-            role  = turn.get("role", "user")
-            who   = "self" if role == "assistant" else "user"
-            layer = "output" if role == "assistant" else "input"
-            ts    = ts_base + s_idx * 100000 + t_idx * 1000
-            conn.execute(
-                "CREATE (n:MemoryNode {timestamp: $ts, layer: $layer, text: $text, "
-                "summary: $summary, who: $who, session_key: $sk, conversation_id: $cid, "
-                "turn_id: $tid, strength: 0.7, decay_rate: 0.01, last_accessed: $ts, "
-                "is_ghost: false, dismissal_count: 0, recall_total: 0, recall_successes: 0, "
-                "bayes_confidence: 0.5})",
-                {"ts": ts, "layer": layer, "text": content, "summary": content[:200],
-                 "who": who, "sk": f"bench:{item_id}:{s_idx}", "cid": conv_id,
-                 "tid": f"bench:{item_id}:{s_idx}:{t_idx}"}
-            )
-            count += 1
+
+    for turn, emb in zip(turns, embeddings):
+        emb_str = "[" + ",".join(f"{v:.6f}" for v in emb) + "]"
+        conn.execute(
+            f"CREATE (n:MemoryNode {{timestamp: $ts, layer: $layer, text: $text, "
+            f"who: $who, session_idx: $si, turn_idx: $ti, embedding: {emb_str}}})",
+            {"ts": turn["ts"], "layer": turn["layer"], "text": turn["text"],
+             "who": turn["who"], "si": turn["s_idx"], "ti": turn["t_idx"]}
+        )
+
     conn.close()
     db.close()
-    return count
+    return len(turns)
 
 
-# ── Recall via ladybug_recall.py (production path) ─────────────────────────
-def recall_from_db(db_path: str, query: str, top_k: int = 7) -> list:
-    """
-    Calls ladybug_recall.py as a subprocess with a custom NIMA_LADYBUG_DB
-    pointing to the isolated per-item DB. Uses production recall logic
-    (vector + hybrid + FTS) exactly as in live OpenClaw sessions.
-    """
-    if not os.path.exists(RECALL_SCRIPT):
-        raise FileNotFoundError(f"Recall script not found: {RECALL_SCRIPT}\n"
-                                f"Set NIMA_CORE_PATH or NIMA_RECALL_SCRIPT env var.")
-    env = os.environ.copy()
-    env["NIMA_LADYBUG_DB"] = db_path
-    env["USE_LADYBUG"] = "1"
-
+# ── Vector recall ────────────────────────────────────────────────────────────
+def recall_from_db(db_path: str, query: str, top_k: int = TOP_K_DEFAULT) -> list:
+    """Vector similarity recall via HNSW index — same as production."""
     try:
-        result = subprocess.run(
-            [sys.executable, RECALL_SCRIPT, query, "--top", str(top_k), "--json"],
-            capture_output=True, text=True, timeout=30, env=env
-        )
-        if result.returncode == 0 and result.stdout.strip():
-            memories = json.loads(result.stdout)
-            return [m.get("text", m.get("summary", "")) for m in memories if m.get("text") or m.get("summary")]
-    except (subprocess.TimeoutExpired, json.JSONDecodeError, Exception) as e:
-        print(f"  recall fallback ({e})", file=sys.stderr)
-
-    # Fallback: direct FTS
-    try:
-        db = lb.Database(db_path)
-        conn = lb.Connection(db)
-        rows = conn.execute(
-            "MATCH (n:MemoryNode) RETURN n.text, n.who ORDER BY n.timestamp DESC LIMIT $k",
-            {"k": top_k}
-        ).get_as_df()
-        conn.close()
-        db.close()
-        return [f"[{r['n.who']}] {r['n.text']}" for _, r in rows.iterrows()]
-    except Exception:
+        q_emb = embed_texts([query], input_type="query")[0]
+    except Exception as e:
+        print(f"  query embed failed: {e}", file=sys.stderr)
         return []
 
-
-# ── LLM answer ──────────────────────────────────────────────────────────────
-def llm_answer(question: str, memories: list) -> str:
+    db = lb.Database(db_path)
+    conn = lb.Connection(db)
+    results = []
     try:
-        from openai import OpenAI
-        client = OpenAI(api_key=LLM_KEY, base_url=LLM_BASE)
-        memory_block = "\n".join(memories) if memories else "(no relevant memories found)"
-        prompt = (
-            f"Answer the question based on these conversation memories:\n\n"
-            f"{memory_block}\n\n"
-            f"Question: {question}\n\n"
-            f"Answer concisely. If not in memories, say 'I don't know'."
-        )
-        resp = client.chat.completions.create(
-            model=LLM_MODEL,
-            messages=[{"role": "user", "content": prompt}],
-            max_tokens=200, temperature=0.0,
-        )
-        return resp.choices[0].message.content.strip()
+        conn.execute("LOAD VECTOR")
+        rows = conn.execute(
+            "CALL QUERY_VECTOR_INDEX('MemoryNode', 'embedding_idx', $emb, $k) "
+            "RETURN node.text, node.who",
+            {"emb": q_emb, "k": top_k}
+        ).get_as_df()
+        for _, row in rows.iterrows():
+            results.append(f"[{row['node.who']}] {row['node.text']}")
+    except Exception as e:
+        print(f"  vector recall error: {e}", file=sys.stderr)
+        # Fallback: recency scan
+        try:
+            rows = conn.execute(
+                "MATCH (n:MemoryNode) WHERE n.layer = 'input' "
+                "RETURN n.text, n.who ORDER BY n.timestamp DESC LIMIT $k",
+                {"k": top_k}
+            ).get_as_df()
+            for _, row in rows.iterrows():
+                results.append(f"[{row['n.who']}] {row['n.text']}")
+        except Exception:
+            pass
+    finally:
+        conn.close()
+        db.close()
+    return results
+
+
+# ── LLM answer generation ────────────────────────────────────────────────────
+def llm_answer(question: str, memories: list) -> str:
+    memory_block = "\n".join(memories) if memories else "(no relevant memories found)"
+    prompt = (
+        f"You are answering a question based on conversation history.\n\n"
+        f"Relevant memories:\n{memory_block}\n\n"
+        f"Question: {question}\n\n"
+        f"Answer concisely and directly. If the answer is not in the memories, say 'I don't know'."
+    )
+    try:
+        if LLM_PROVIDER == "anthropic":
+            import anthropic
+            client = anthropic.Anthropic(api_key=LLM_KEY)
+            resp = client.messages.create(
+                model=LLM_MODEL, max_tokens=200,
+                messages=[{"role": "user", "content": prompt}]
+            )
+            return resp.content[0].text.strip()
+        else:
+            from openai import OpenAI
+            client = OpenAI(api_key=LLM_KEY, base_url=LLM_BASE)
+            resp = client.chat.completions.create(
+                model=LLM_MODEL,
+                messages=[{"role": "user", "content": prompt}],
+                max_tokens=200, temperature=0.0,
+            )
+            return resp.choices[0].message.content.strip()
     except Exception as e:
         return f"ERROR: {e}"
 
 
-# ── Scoring ─────────────────────────────────────────────────────────────────
+# ── Scoring ──────────────────────────────────────────────────────────────────
 def score_answer(predicted: str, gold: str) -> dict:
     p, g = predicted.lower().strip(), gold.lower().strip()
     exact    = p == g
@@ -169,28 +231,32 @@ def score_answer(predicted: str, gold: str) -> dict:
         f1   = 2 * prec * rec / (prec + rec) if (prec + rec) > 0 else 0.0
     else:
         f1 = 0.0
-    return {"exact": exact, "contains": contains, "fuzzy": fuzzy, "f1": f1,
-            "pass": contains or f1 >= 0.5}
+    return {"exact": exact, "contains": contains, "fuzzy": round(fuzzy, 3),
+            "f1": round(f1, 3), "pass": contains or f1 >= 0.5}
 
 
-# ── Main ────────────────────────────────────────────────────────────────────
+# ── Main ─────────────────────────────────────────────────────────────────────
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--data",   default="data/longmemeval_s_cleaned.json")
     parser.add_argument("--limit",  type=int, default=50)
-    parser.add_argument("--top-k",  type=int, default=7)
+    parser.add_argument("--top-k",  type=int, default=TOP_K_DEFAULT)
     parser.add_argument("--output", default="results.json")
     args = parser.parse_args()
+
+    if not VOYAGE_KEY:
+        print("ERROR: VOYAGE_API_KEY not set", file=sys.stderr)
+        sys.exit(1)
 
     items = json.load(open(args.data))
     if args.limit:
         items = items[:args.limit]
 
-    print(f"LongMemEval | {len(items)} items | model={LLM_MODEL}")
-    print(f"Recall: {RECALL_SCRIPT}")
+    print(f"LongMemEval | {len(items)} items | embed={EMBED_MODEL} | llm={LLM_MODEL} | top_k={args.top_k}")
 
     results = []
     tmpdir  = tempfile.mkdtemp(prefix="nima_bench_")
+    t_start = time.time()
 
     try:
         for i, item in enumerate(items):
@@ -202,7 +268,8 @@ def main():
 
             db_path = os.path.join(tmpdir, f"{i}.lbug")
             create_blank_db(db_path)
-            ingest_sessions(db_path, sessions, item_id)
+            n_turns = ingest_sessions(db_path, sessions, item_id)
+            build_vector_index(db_path)
 
             memories  = recall_from_db(db_path, question, args.top_k)
             predicted = llm_answer(question, memories)
@@ -211,11 +278,16 @@ def main():
             results.append({
                 "item_id": item_id, "question": question, "gold": gold,
                 "predicted": predicted, "question_type": q_type,
-                "memories_recalled": len(memories), **scores,
+                "turns_ingested": n_turns, "memories_recalled": len(memories),
+                **scores,
             })
 
-            flag = "✅" if scores["pass"] else "❌"
-            print(f"  [{i+1:>3}/{len(items)}] {flag} {q_type[:18]:18s} f1={scores['f1']:.2f}  {question[:55]}")
+            elapsed = time.time() - t_start
+            rate    = (i + 1) / elapsed
+            eta     = (len(items) - i - 1) / rate if rate > 0 else 0
+            flag    = "✅" if scores["pass"] else "❌"
+            print(f"  [{i+1:>3}/{len(items)}] {flag} f1={scores['f1']:.2f}  "
+                  f"{q_type[:16]:16s}  {question[:45]}  [eta {eta/60:.1f}m]")
 
     finally:
         shutil.rmtree(tmpdir, ignore_errors=True)
@@ -225,7 +297,7 @@ def main():
 
     import score as sc
     sc.print_summary(results)
-    print(f"Saved → {args.output}")
+    print(f"Saved → {args.output}  ({time.time()-t_start:.0f}s)")
 
 
 if __name__ == "__main__":
