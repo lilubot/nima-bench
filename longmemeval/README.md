@@ -8,10 +8,17 @@ Benchmarks for NIMA memory system. Lives **outside nima-core** — testing only.
 
 **Target:** Beat Supermemory's claimed 81.6%.
 
+## v3 — Local Ollama Embeddings
+
+Now uses **nomic-embed-text** via local Ollama (768-dim vectors). No external API required.
+
+Previous versions used Voyage AI (512-dim). Upgrade by migrating your recall pipeline.
+
 ### Setup
 
 ```bash
-pip install real_ladybug openai
+# Ensure Ollama is running with nomic-embed-text
+ollama pull nomic-embed-text
 
 # Point at your nima-core (auto-detected if at default path)
 export NIMA_CORE_PATH=~/.openclaw/workspace/nima-core
@@ -25,9 +32,10 @@ export NIMA_LLM_MODEL=MiniMax-M2.7-highspeed
 ### Run
 
 ```bash
-bash download_data.sh
+# Quick recall-only test (~2 min) — no LLM needed
+python recall_only.py
 
-# Quick (50 items, ~5 min)
+# With LLM answer generation (~5 min for 50 items)
 python eval.py --limit 50 --output results_50.json
 
 # Full (500 items, ~30 min)
@@ -39,9 +47,9 @@ python score.py results_50.json
 
 ### How it works
 
-1. **Ingest** — each benchmark item's `haystack_sessions` are written as `MemoryNode` entries into an isolated per-item LadybugDB
-2. **Recall** — calls `ladybug_recall.py` via subprocess with `NIMA_LADYBUG_DB` pointing at the isolated DB → production recall path (vector → hybrid → FTS)
-3. **Answer** — recalled memories + question → LLM → answer string
+1. **Ingest** — each benchmark item's `haystack_sessions` are written as `MemoryNode` entries into an isolated per-item LadybugDB, with 768-dim nomic-embed-text vectors
+2. **Recall** — vector similarity search (top-20) using Ollama embeddings
+3. **Answer** — recalled memories + question → LLM → answer string (eval.py only)
 4. **Score** — token F1 + contains match vs gold answer
 
 ### Env vars
@@ -49,7 +57,12 @@ python score.py results_50.json
 | Variable | Default | Purpose |
 |----------|---------|---------|
 | `NIMA_CORE_PATH` | `~/.openclaw/workspace/nima-core` | Path to nima-core repo |
-| `NIMA_RECALL_SCRIPT` | auto from NIMA_CORE_PATH | Path to ladybug_recall.py |
 | `NIMA_LLM_API_KEY` | — | LLM API key |
 | `NIMA_LLM_BASE_URL` | `https://api.openai.com/v1` | LLM base URL |
-| `NIMA_LLM_MODEL` | `gpt-4o-mini` | LLM model |
+| `NIMA_LLM_MODEL` | `claude-haiku-4-5` | LLM model |
+
+### Benchmark Results (recall_only, 10-item sample)
+
+```
+Recall Pass@20: 8/10 = 80.0%
+```

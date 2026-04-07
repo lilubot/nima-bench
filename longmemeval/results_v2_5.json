@@ -1,0 +1,72 @@
+[
+  {
+    "item_id": "e47becba",
+    "question": "What degree did I graduate with?",
+    "gold": "Business Administration",
+    "predicted": "ERROR: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'invalid x-api-key'}, 'request_id': 'req_011CZR7i3MNKuTa4CU1ogTsu'}",
+    "question_type": "single-session-user",
+    "chunks_ingested": 1470,
+    "memories_recalled": 20,
+    "exact": false,
+    "contains": false,
+    "fuzzy": 0.075,
+    "f1": 0.0,
+    "pass": false
+  },
+  {
+    "item_id": "118b2229",
+    "question": "How long is my daily commute to work?",
+    "gold": "45 minutes each way",
+    "predicted": "ERROR: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'invalid x-api-key'}, 'request_id': 'req_011CZR7mYSvQ4JGVVs5kzyDj'}",
+    "question_type": "single-session-user",
+    "chunks_ingested": 1434,
+    "memories_recalled": 20,
+    "exact": false,
+    "contains": false,
+    "fuzzy": 0.055,
+    "f1": 0.0,
+    "pass": false
+  },
+  {
+    "item_id": "51a45a95",
+    "question": "Where did I redeem a $5 coupon on coffee creamer?",
+    "gold": "Target",
+    "predicted": "ERROR: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'invalid x-api-key'}, 'request_id': 'req_011CZR7o7vbYJaZrRn5GuuQt'}",
+    "question_type": "single-session-user",
+    "chunks_ingested": 1501,
+    "memories_recalled": 20,
+    "exact": false,
+    "contains": false,
+    "fuzzy": 0.047,
+    "f1": 0.0,
+    "pass": false
+  },
+  {
+    "item_id": "58bf7951",
+    "question": "What play did I attend at the local community theater?",
+    "gold": "The Glass Menagerie",
+    "predicted": "ERROR: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'invalid x-api-key'}, 'request_id': 'req_011CZR7piEsDmatqsro4YGX4'}",
+    "question_type": "single-session-user",
+    "chunks_ingested": 1551,
+    "memories_recalled": 20,
+    "exact": false,
+    "contains": false,
+    "fuzzy": 0.101,
+    "f1": 0.0,
+    "pass": false
+  },
+  {
+    "item_id": "1e043500",
+    "question": "What is the name of the playlist I created on Spotify?",
+    "gold": "Summer Vibes",
+    "predicted": "ERROR: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'invalid x-api-key'}, 'request_id': 'req_011CZR7rT8pmLaZd1YU5FAKN'}",
+    "question_type": "single-session-user",
+    "chunks_ingested": 1515,
+    "memories_recalled": 20,
+    "exact": false,
+    "contains": false,
+    "fuzzy": 0.069,
+    "f1": 0.0,
+    "pass": false
+  }
+]
