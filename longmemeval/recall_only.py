@@ -102,10 +102,21 @@ def score(gold, memories):
     return best_f1 >= 0.5, best_f1, "f1"
 
 def main():
-    data = json.load(open("data/longmemeval_s_cleaned.json"))[:10]
+    import argparse
+    parser = argparse.ArgumentParser(description="NIMA recall-only benchmark")
+    parser.add_argument("--limit", type=int, default=0, help="Number of items to test (0=all 500)")
+    parser.add_argument("--quiet", action="store_true", help="Only print summary")
+    args = parser.parse_args()
+
+    data = json.load(open("data/longmemeval_s_cleaned.json"))
+    if args.limit > 0:
+        data = data[:args.limit]
+
     tmpdir = tempfile.mkdtemp()
     passed = total = 0
-    print("Recall-only eval (no LLM) — checking if gold answer appears in top-20 memories")
+    if not args.quiet:
+        print(f"Recall-only eval (no LLM) — {len(data)} items | top_k=20 | embed=nomic-embed-text")
+
     for i, item in enumerate(data):
         q, gold = item["question"], item["answer"]
         db_path = os.path.join(tmpdir, f"{i}.lbug")
@@ -114,12 +125,17 @@ def main():
         build_index(db_path)
         memories = recall(db_path, q, 20)
         ok, f1, method = score(gold, memories)
-        flag = "✅" if ok else "❌"
-        print(f"  [{i+1}/10] {flag} {method}={f1:.2f} | {q[:50]}... | Gold: {gold[:30]}")
+        if not args.quiet:
+            flag = "✅" if ok else "❌"
+            print(f"  [{i+1}/{len(data)}] {flag} {method}={f1:.2f} | {q[:50]}... | Gold: {gold[:30]}")
         if ok: passed += 1
         total += 1
+
     shutil.rmtree(tmpdir)
-    print(f"\nRecall Pass@20: {passed}/{total} = {passed/total*100:.1f}%")
+    pct = passed/total*100 if total > 0 else 0
+    print(f"\nRecall Pass@20: {passed}/{total} = {pct:.1f}%")
+    # Emit machine-parseable summary for autoresearch
+    print(f"METRIC recall_pass={passed} total={total} pct={pct:.2f}")
 
 if __name__ == "__main__":
     main()
