@@ -6,11 +6,11 @@ Uses nima_core.embeddings (nomic-embed-text via Ollama, 768-dim).
 import sys, os, json, time, tempfile, shutil, re
 sys.path.insert(0, os.path.expanduser('~/.openclaw/workspace/nima-core'))
 import real_ladybug as lb
-from nima_core.embeddings import embed_batch, EMBEDDING_DIM
+from nima_core.embeddings import EMBEDDING_DIM
+from embed_utils import embed_texts_safe
 
 # Ollama/nomic-embed-text: 768 dimensions
 EMBED_DIM = EMBEDDING_DIM  # 768 from nima_core.embeddings
-MAX_TEXT_LEN = 7000  # Max characters per text (Ollama embed limit ~7KB max for single text)
 
 def create_db(path):
     if os.path.exists(path): os.remove(path)
@@ -32,8 +32,6 @@ def ingest(db_path, sessions):
             if not text: continue
             role = turn.get("role", "user")
             # Truncate very long texts to avoid Ollama embed errors
-            if len(text) > MAX_TEXT_LEN:
-                text = text[:MAX_TEXT_LEN]
             texts.append(text)
             metas.append({
                 "text": text, "who": "self" if role == "assistant" else "user",
@@ -44,11 +42,8 @@ def ingest(db_path, sessions):
     if not texts: return 0
 
     # Batch embed to avoid Ollama payload limits
-    BATCH_SIZE = 100
-    embs = []
-    for i in range(0, len(texts), BATCH_SIZE):
-        batch = texts[i:i+BATCH_SIZE]
-        embs.extend(embed_batch(batch))
+    # Embed with robust error handling
+    embs = embed_texts_safe(texts)
 
     db = lb.Database(db_path)
     conn = lb.Connection(db)
@@ -71,7 +66,7 @@ def build_index(db_path):
     conn.close(); db.close()
 
 def recall(db_path, query, top_k=20):
-    q_emb = embed_batch([query])[0]
+    q_emb = embed_texts_safe([query])[0]
     db = lb.Database(db_path)
     conn = lb.Connection(db)
     conn.execute("LOAD VECTOR")
@@ -84,7 +79,8 @@ def recall(db_path, query, top_k=20):
     return texts
 
 def score(gold, memories):
-    g = gold.lower()
+    # Handle integer or non-string gold answers
+    g = str(gold).lower()
     # Check exact containment
     for m in memories:
         if g in m.lower():
@@ -118,18 +114,24 @@ def main():
         print(f"Recall-only eval (no LLM) — {len(data)} items | top_k=20 | embed=nomic-embed-text")
 
     for i, item in enumerate(data):
-        q, gold = item["question"], item["answer"]
-        db_path = os.path.join(tmpdir, f"{i}.lbug")
-        create_db(db_path)
-        n = ingest(db_path, item["haystack_sessions"])
-        build_index(db_path)
-        memories = recall(db_path, q, 20)
-        ok, f1, method = score(gold, memories)
-        if not args.quiet:
-            flag = "✅" if ok else "❌"
-            print(f"  [{i+1}/{len(data)}] {flag} {method}={f1:.2f} | {q[:50]}... | Gold: {gold[:30]}")
-        if ok: passed += 1
-        total += 1
+        try:
+            q, gold = item["question"], item["answer"]
+            db_path = os.path.join(tmpdir, f"{i}.lbug")
+            create_db(db_path)
+            n = ingest(db_path, item["haystack_sessions"])
+            build_index(db_path)
+            memories = recall(db_path, q, 20)
+            ok, f1, method = score(gold, memories)
+            if not args.quiet:
+                flag = "✅" if ok else "❌"
+                gold_str = str(gold)[:30]
+                print(f"  [{i+1}/{len(data)}] {flag} {method}={f1:.2f} | {q[:50]}... | Gold: {gold_str}")
+            if ok: passed += 1
+            total += 1
+        except Exception as e:
+            if not args.quiet:
+                print(f"  [{i+1}/{len(data)}] ❌ ERROR: {e}")
+            total += 1
 
     shutil.rmtree(tmpdir)
     pct = passed/total*100 if total > 0 else 0

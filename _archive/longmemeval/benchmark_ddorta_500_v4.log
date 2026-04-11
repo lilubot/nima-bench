@@ -1,0 +1,14 @@
+NIMA Proper Benchmark | 500 items | top_k=20 | rerank=True
+Test DB: /var/folders/6x/k9_0jzc153q11w_tqbfnjxjc0000gn/T/nima_bench_1775768629.db
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [  1/500] ✅ f1=0.50 single-session-u What degree did I graduate with?         [eta 80.1m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [  2/500] ✅ f1=0.75 single-session-u How long is my daily commute to work?    [eta 77.3m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [  3/500] ❌ f1=0.00 single-session-u Where did I redeem a $5 coupon on coffee [eta 75.4m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [  4/500] ✅ f1=0.40 single-session-u What play did I attend at the local comm [eta 74.8m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [  5/500] ✅ f1=0.00 single-session-u What is the name of the playlist I creat [eta 74.5m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [  6/500] ✅ f1=0.00 single-session-u What was my last name before I changed i [eta 73.4m]

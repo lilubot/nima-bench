@@ -1,0 +1,221 @@
+NIMA Proper Benchmark | 500 items | top_k=20 | rerank=True
+Test DB: /var/folders/6x/k9_0jzc153q11w_tqbfnjxjc0000gn/T/nima_bench_1775760972.db
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [  1/500] ✅ f1=0.50 single-session-u What degree did I graduate with?         [eta 82.9m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [  2/500] ✅ f1=0.75 single-session-u How long is my daily commute to work?    [eta 78.3m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [  3/500] ❌ f1=0.00 single-session-u Where did I redeem a $5 coupon on coffee [eta 77.0m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [  4/500] ✅ f1=0.40 single-session-u What play did I attend at the local comm [eta 76.6m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [  5/500] ✅ f1=0.00 single-session-u What is the name of the playlist I creat [eta 76.5m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [  6/500] ✅ f1=0.00 single-session-u What was my last name before I changed i [eta 75.5m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [  7/500] ❌ f1=0.00 single-session-u Where do I take yoga classes?            [eta 74.5m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [  8/500] ✅ f1=0.67 single-session-u What color did I repaint my bedroom wall [eta 74.6m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [  9/500] ✅ f1=0.00 single-session-u When did I volunteer at the local animal [eta 74.1m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 10/500] ❌ f1=0.00 single-session-u Where did I buy my new tennis racket fro [eta 73.7m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 11/500] ❌ f1=0.00 single-session-u What was my previous occupation?         [eta 73.5m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 12/500] ✅ f1=0.00 single-session-u How much did I spend on a designer handb [eta 73.6m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 13/500] ✅ f1=0.00 single-session-u How many playlists do I have on Spotify? [eta 73.4m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 14/500] ✅ f1=0.40 single-session-u Where did I attend for my study abroad p [eta 73.1m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 15/500] ✅ f1=1.00 single-session-u What was the discount I got on my first  [eta 72.9m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 16/500] ✅ f1=0.50 single-session-u How long did it take me to assemble the  [eta 72.8m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 17/500] ❌ f1=0.36 single-session-u What did I buy for my sister's birthday  [eta 72.6m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 18/500] ❌ f1=0.00 single-session-u What speed is my new internet plan?      [eta 72.4m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 19/500] ✅ f1=0.67 single-session-u How many shirts did I pack for my 5-day  [eta 72.1m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 20/500] ❌ f1=0.00 single-session-u What was my previous stance on spiritual [eta 71.9m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 21/500] ✅ f1=0.00 single-session-u What brand are my favorite running shoes [eta 71.7m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 22/500] ❌ f1=0.20 single-session-u What certification did I complete last m [eta 71.5m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 23/500] ❌ f1=0.00 single-session-u How many bikes do I own?                 [eta 71.3m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 24/500] ❌ f1=0.00 single-session-u What breed is my dog?                    [eta 71.0m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 25/500] ✅ f1=0.00 single-session-u How many largemouth bass did I catch on  [eta 70.7m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 26/500] ❌ f1=0.00 single-session-u How many amateur comedians did I watch p [eta 70.6m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 27/500] ✅ f1=0.00 single-session-u What is the name of my cat?              [eta 70.4m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 28/500] ✅ f1=0.00 single-session-u How old was I when my grandma gave me th [eta 70.2m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 29/500] ✅ f1=0.00 single-session-u What is my preferred gin-to-vermouth rat [eta 70.2m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 30/500] ❌ f1=0.00 single-session-u How much RAM did I upgrade my laptop to? [eta 70.1m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 31/500] ❌ f1=0.00 single-session-u How much is the painting of a sunset wor [eta 69.7m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 32/500] ❌ f1=0.00 single-session-u Where did I attend my cousin's wedding?  [eta 69.5m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 33/500] ❌ f1=0.00 single-session-u Where did I complete my Bachelor's degre [eta 69.5m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 34/500] ✅ f1=0.50 single-session-u How long did it take to move to the new  [eta 69.3m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 35/500] ✅ f1=0.15 single-session-u What type of cocktail recipe did I try l [eta 69.0m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 36/500] ❌ f1=0.00 single-session-u What type of rice is my favorite?        [eta 68.9m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 37/500] ✅ f1=0.00 single-session-u Who did I have a conversation with about [eta 68.8m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 38/500] ✅ f1=0.00 single-session-u Where did I buy my new bookshelf from?   [eta 68.7m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 39/500] ❌ f1=0.00 single-session-u What time do I stop checking work emails [eta 68.7m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 40/500] ✅ f1=0.00 single-session-u How many copies of my favorite artist's  [eta 68.7m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 41/500] ✅ f1=0.00 single-session-u How long have I been collecting vintage  [eta 68.5m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 42/500] ✅ f1=0.00 single-session-u Where did I go on a week-long trip with  [eta 68.3m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 43/500] ❌ f1=0.08 single-session-u What did I bake for my niece's birthday  [eta 68.2m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 44/500] ✅ f1=0.00 single-session-u What is the name of the music streaming  [eta 68.0m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 45/500] ✅ f1=0.00 single-session-u How long did I wait for the decision on  [eta 68.0m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 46/500] ❌ f1=0.00 single-session-u What type of action figure did I buy fro [eta 67.8m]
+  [ 47/500] ❌ f1=0.00 single-session-u How long was I in Japan for?             [eta 67.6m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 48/500] ✅ f1=0.50 single-session-u Where did I attend the Imagine Dragons c [eta 67.4m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 49/500] ✅ f1=0.33 single-session-u How much screen time have I been averagi [eta 67.2m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 50/500] ❌ f1=0.29 single-session-u What type of bulb did I replace in my be [eta 67.0m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 51/500] ❌ f1=0.00 single-session-u What size is my new Samsung TV?          [eta 66.8m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 52/500] ❌ f1=0.00 single-session-u What book am I currently reading?        [eta 66.6m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 53/500] ✅ f1=0.67 single-session-u How many skeins of worsted weight yarn d [eta 66.3m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 54/500] ❌ f1=0.00 single-session-u How many hours did I spend watching docu [eta 66.2m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 55/500] ❌ f1=0.22 single-session-u What time do I usually get home from wor [eta 66.0m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 56/500] ❌ f1=0.00 single-session-u What is my ethnicity?                    [eta 65.9m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 57/500] ❌ f1=0.22 single-session-u How much time do I dedicate to practicin [eta 65.9m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 58/500] ✅ f1=0.00 single-session-u Where does my sister Emily live?         [eta 65.7m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 59/500] ✅ f1=0.50 single-session-u How long did Alex marinate the BBQ ribs  [eta 65.5m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 60/500] ✅ f1=0.00 single-session-u Who gave me a new stand mixer as a birth [eta 65.4m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 61/500] ❌ f1=0.00 single-session-u What brand of shampoo do I currently use [eta 65.2m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 62/500] ❌ f1=0.00 single-session-u What health issue did I initially think  [eta 65.1m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 63/500] ❌ f1=0.00 single-session-u Where did I meet Sophia?                 [eta 64.9m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 64/500] ❌ f1=0.00 single-session-u What game did I finally beat last weeken [eta 64.8m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 65/500] ❌ f1=0.00 single-session-u What is the name of my hamster?          [eta 64.6m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 66/500] ❌ f1=0.00 single-session-u How long have I been collecting vintage  [eta 64.5m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 67/500] ❌ f1=0.00 single-session-u What did I bake for my uncle's birthday  [eta 64.3m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 68/500] ❌ f1=0.00 single-session-u How long was I in Korea for?             [eta 64.1m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 69/500] ❌ f1=0.00 single-session-u How much time do I dedicate to practicin [eta 63.9m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 70/500] ❌ f1=0.00 single-session-u What did my dad gave me as a birthday gi [eta 63.8m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 71/500] ❌ f1=0.00 multi-session    How many items of clothing do I need to  [eta 63.7m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 72/500] ✅ f1=0.00 multi-session    How many projects have I led or am curre [eta 63.5m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 73/500] ❌ f1=0.00 multi-session    How many model kits have I worked on or  [eta 63.3m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 74/500] ❌ f1=0.00 multi-session    How many days did I spend on camping tri [eta 63.2m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 75/500] ❌ f1=0.00 multi-session    How many weeks did it take me to watch a [eta 63.1m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 76/500] ❌ f1=0.00 multi-session    How many plants did I acquire in the las [eta 63.0m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 77/500] ❌ f1=0.00 multi-session    How much total money have I spent on bik [eta 62.9m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 78/500] ❌ f1=0.00 multi-session    How many hours in total did I spend driv [eta 62.7m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 79/500] ❌ f1=0.00 multi-session    How many different doctors did I visit?  [eta 62.6m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 80/500] ❌ f1=0.00 multi-session    What time did I go to bed on the day bef [eta 62.5m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 81/500] ✅ f1=0.40 multi-session    How many different types of citrus fruit [eta 62.4m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 82/500] ❌ f1=0.00 multi-session    How many movie festivals that I attended [eta 62.2m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 83/500] ❌ f1=0.00 multi-session    How many days did I take social media br [eta 62.1m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 84/500] ❌ f1=0.00 multi-session    How many tanks do I currently have, incl [eta 62.0m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 85/500] ❌ f1=0.00 multi-session    What is the total amount I spent on luxu [eta 61.9m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 86/500] ❌ f1=0.00 multi-session    How many hours have I spent playing game [eta 61.7m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 87/500] ❌ f1=0.00 multi-session    How many weddings have I attended in thi [eta 61.6m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 88/500] ❌ f1=0.00 multi-session    How many babies were born to friends and [eta 61.5m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 89/500] ❌ f1=0.00 multi-session    How many pieces of furniture did I buy,  [eta 61.3m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 90/500] ❌ f1=0.00 multi-session    How many times did I bake something in t [eta 61.2m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 91/500] ❌ f1=0.00 multi-session    How many different museums or galleries  [eta 61.1m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 92/500] ❌ f1=0.00 multi-session    How many different cuisines have I learn [eta 61.0m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 93/500] ❌ f1=0.00 multi-session    How many properties did I view before ma [eta 61.0m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 94/500] ✅ f1=0.33 multi-session    How many different types of food deliver [eta 60.8m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 95/500] ❌ f1=0.00 multi-session    How many hours of jogging and yoga did I [eta 60.7m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 96/500] ❌ f1=0.00 multi-session    Which social media platform did I gain t [eta 60.5m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 97/500] ❌ f1=0.00 multi-session    Which grocery store did I spend the most [eta 60.4m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 98/500] ❌ f1=0.00 multi-session    How much more did I spend on accommodati [eta 60.2m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 99/500] ❌ f1=0.00 multi-session    How many different art-related events di [eta 60.1m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [100/500] ❌ f1=0.00 multi-session    What is the average age of me, my parent [eta 60.0m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [101/500] ✅ f1=0.00 multi-session    How many doctor's appointments did I go  [eta 59.8m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [102/500] ❌ f1=0.00 multi-session    How many days did it take for me to rece [eta 59.7m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [103/500] ✅ f1=0.00 multi-session    How many health-related devices do I use [eta 59.6m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [104/500] ❌ f1=0.00 multi-session    How many fish are there in total in both [eta 59.4m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [105/500] ❌ f1=0.00 multi-session    How many fitness classes do I attend in  [eta 59.3m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [106/500] ❌ f1=0.00 multi-session    How many days did it take for my laptop  [eta 59.2m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [107/500] ❌ f1=0.00 multi-session    How many pieces of jewelry did I acquire [eta 59.0m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [108/500] ❌ f1=0.00 multi-session    How much money did I raise in total thro [eta 58.9m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [109/500] ❌ f1=0.00 multi-session    How many projects have I been working on [eta 58.7m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [110/500] ❌ f1=0.00 multi-session    How many musical instruments do I curren [eta 58.6m]

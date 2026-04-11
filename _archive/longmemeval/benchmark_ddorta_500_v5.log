@@ -1,0 +1,31 @@
+NIMA Proper Benchmark | 500 items | top_k=20 | rerank=True
+Test DB: /var/folders/6x/k9_0jzc153q11w_tqbfnjxjc0000gn/T/nima_bench_1775768690.db
+Resuming: 6 items already processed
+  [  1/500] ⏭ (resumed) What degree did I graduate with?         [eta 0.0m]
+  [  2/500] ⏭ (resumed) How long is my daily commute to work?    [eta 0.0m]
+  [  3/500] ⏭ (resumed) Where did I redeem a $5 coupon on coffee [eta 0.0m]
+  [  4/500] ⏭ (resumed) What play did I attend at the local comm [eta 0.0m]
+  [  5/500] ⏭ (resumed) What is the name of the playlist I creat [eta 0.0m]
+  [  6/500] ⏭ (resumed) What was my last name before I changed i [eta 0.0m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [  7/500] ✅ f1=0.00 single-session-u Where do I take yoga classes?            [eta 9.5m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [  8/500] ✅ f1=0.67 single-session-u What color did I repaint my bedroom wall [eta 17.7m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [  9/500] ✅ f1=0.00 single-session-u When did I volunteer at the local animal [eta 23.4m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 10/500] ❌ f1=0.00 single-session-u Where did I buy my new tennis racket fro [eta 28.2m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 11/500] ❌ f1=0.00 single-session-u What was my previous occupation?         [eta 32.1m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 12/500] ✅ f1=0.00 single-session-u How much did I spend on a designer handb [eta 35.3m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 13/500] ✅ f1=0.00 single-session-u How many playlists do I have on Spotify? [eta 37.9m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 14/500] ✅ f1=0.40 single-session-u Where did I attend for my study abroad p [eta 40.1m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 15/500] ✅ f1=1.00 single-session-u What was the discount I got on my first  [eta 42.5m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 16/500] ✅ f1=0.50 single-session-u How long did it take me to assemble the  [eta 44.1m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [ 17/500] ❌ f1=0.14 single-session-u What did I buy for my sister's birthday  [eta 45.6m]

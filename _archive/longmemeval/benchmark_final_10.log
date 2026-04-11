@@ -1,0 +1,34 @@
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+NIMA Proper Benchmark | 10 items | top_k=20 | rerank=True
+Test DB: /var/folders/6x/k9_0jzc153q11w_tqbfnjxjc0000gn/T/nima_bench_1775744085.db
+  [  1/10] ✅ f1=0.50 single-session-u What degree did I graduate with?         [eta 2.7m]
+  [  2/10] ✅ f1=0.75 single-session-u How long is my daily commute to work?    [eta 2.5m]
+  [  3/10] ❌ f1=0.00 single-session-u Where did I redeem a $5 coupon on coffee [eta 2.3m]
+  [  4/10] ✅ f1=0.40 single-session-u What play did I attend at the local comm [eta 2.1m]
+  [  5/10] ✅ f1=0.00 single-session-u What is the name of the playlist I creat [eta 1.8m]
+  [  6/10] ✅ f1=0.00 single-session-u What was my last name before I changed i [eta 1.4m]
+  [  7/10] ✅ f1=0.50 single-session-u Where do I take yoga classes?            [eta 1.0m]
+  [  8/10] ✅ f1=0.67 single-session-u What color did I repaint my bedroom wall [eta 0.7m]
+  [  9/10] ❌ f1=0.40 single-session-u When did I volunteer at the local animal [eta 0.4m]
+  [ 10/10] ❌ f1=0.00 single-session-u Where did I buy my new tennis racket fro [eta 0.0m]
+
+============================================================
+Step 1 Results (10 items)
+  Pass@20: 7/10 = 70.0%
+  Mean F1: 0.322
+  Total time: 211s
+============================================================
+
+⚠️  STEP 4 NEEDED: 70.0% < 75%
+Recommendation: Implement hierarchy filtering (wing/room)
+
+Saved: results_final_10.json

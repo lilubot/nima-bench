@@ -1,0 +1,16 @@
+NIMA Proper Benchmark | 50 items | top_k=20 | rerank=False
+Test DB: /var/folders/6x/k9_0jzc153q11w_tqbfnjxjc0000gn/T/nima_bench_1775657812.db
+  [  1/50] ✅ f1=0.50 single-session-u What degree did I graduate with?         [eta 13.7m]
+Traceback (most recent call last):
+  File "/Users/lilu/.openclaw/workspace/nima-bench/longmemeval/eval_nima_proper.py", line 297, in <module>
+    main()
+    ~~~~^^
+  File "/Users/lilu/.openclaw/workspace/nima-bench/longmemeval/eval_nima_proper.py", line 242, in main
+    n_chunks = ingest_sessions(str(db_path), sessions, qid)
+  File "/Users/lilu/.openclaw/workspace/nima-bench/longmemeval/eval_nima_proper.py", line 122, in ingest_sessions
+    cur = conn.execute(
+        """INSERT INTO memory_nodes
+    ...<2 lines>...
+        (ts, layer, text, summary, who, sess_key, turn_id, blob)
+    )
+sqlite3.OperationalError: table memory_fts has no column named who

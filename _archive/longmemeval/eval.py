@@ -29,7 +29,6 @@ MAX_CHUNK_LEN = 400         # chars — split long turns into sentences
 # ── nima_core embeddings (nomic-embed-text via Ollama, 768-dim) ─────────────
 sys.path.insert(0, os.path.expanduser('~/.openclaw/workspace/nima-core'))
 from nima_core.embeddings import embed_batch, EMBEDDING_DIM
-EMBED_DIM = EMBEDDING_DIM  # 768
 
 # ── real_ladybug import ─────────────────────────────────────────────────────
 try:
@@ -85,7 +84,7 @@ def chunk_turn(text: str) -> list:
     return chunks if chunks else [text[:MAX_CHUNK_LEN]]
 
 # ── DB ───────────────────────────────────────────────────────────────────────
-EMBED_DIM = 512
+EMBED_DIM = EMBEDDING_DIM  # 768 for nomic-embed-text
 
 def create_blank_db(dest_path: str):
     if os.path.exists(dest_path):

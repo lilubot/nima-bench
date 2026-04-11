@@ -1,29 +1,75 @@
-# nima-bench
+# NIMA Benchmark Suite
 
-Benchmark suite for NIMA memory system. External to nima-core — testing only.
+Four benchmarks covering different aspects of NIMA's cognitive architecture.
 
 ## Benchmarks
 
-| Benchmark | Status | NIMA Score | Supermemory |
-|-----------|--------|-----------|-------------|
-| [LongMemEval](./longmemeval/) | ✅ Ready to run | 80.0% (recall-only) | 81.6% |
-| LoCoMo | 🔜 Planned | — | #1 |
-| ConvoMem | 🔜 Planned | — | #1 |
+### 1. `synthetic/` — R@K Retrieval Quality (MemPalace-style)
+**What it tests:** Pure retrieval — "is the correct memory in top K?"  
+**Metrics:** Recall@1, Recall@5, Recall@10, Recall@20, MRR  
+**Independent of:** LLM synthesis, emotional context  
+**Why it matters:** Foundation layer — if retrieval fails, nothing else works
 
-## v3 — Local Ollama Embeddings
+Run:
+```bash
+cd ~/.openclaw/workspace/PROJECTS/nima-bench
+python3 -c "from synthetic.benchmark import TESTS, run_synthetic_benchmark; run_synthetic_benchmark()"
+```
 
-LongMemEval now uses **nomic-embed-text via Ollama** (768-dim) instead of Voyage AI (512-dim). Fully local, no external API needed.
+### 2. `speed_benchmark/` — SQLite vec Extension Performance
+**What it tests:** How fast does NIMA retrieve at scale?  
+**Metrics:** Latency (ms) at 1K, 10K, 100K memories  
+**Tests:** Vector-only, Vector+Graph, Full RRF pipeline  
+**Why it matters:** Personal AI needs to be fast. 100ms or less per query.
 
-## Quick start
+Run:
+```bash
+python3 speed_benchmark/benchmark.py --scales 1000 10000 100000
+```
+
+### 3. `emotional_synthesis/` — Emotional Context Understanding
+**What it tests:** Does NIMA understand the EMOTIONAL context of memories?  
+**Metrics:** Human-judged 1-5 on: emotional context, factual accuracy, synthesis depth  
+**What makes NIMA different:** No other memory system measures this  
+**Why it matters:** Raw retrieval wins on synthetic benchmarks. Emotional synthesis is NIMA's edge.
+
+Run (interactive):
+```bash
+python3 emotional_synthesis/benchmark.py
+```
+
+### 4. `personal_continuity/` — Coherent Model of David
+**What it tests:** Does NIMA maintain a consistent, evolving model of David?  
+**Metrics:** Human-judged on: consistency, accuracy, drift detection  
+**What it probes:** Relationships, belief evolution, stale understanding  
+**Why it matters:** A good memory system remembers who you ARE, not just what you said
+
+Run (interactive):
+```bash
+python3 personal_continuity/benchmark.py
+```
+
+## Unified Runner
 
 ```bash
-cd longmemeval
-# Ensure Ollama is running with nomic-embed-text
-ollama pull nomic-embed-text
+# List all benchmarks
+python3 runner.py --list
 
-# Quick recall test (~2 min)
-python recall_only.py
+# Run everything
+python3 runner.py --all
 
-# Full eval with LLM (~30 min)
-python eval.py --limit 50
+# Run specific benchmarks
+python3 runner.py --speed --synthetic
+python3 runner.py --emotional --continuity
+
+# Save results
+python3 runner.py --all --output ./results/2026-04-10
 ```
+
+## Key Insight
+
+MemPalace proved: raw verbatim + embeddings beats LLM-extracted structured memories on synthetic benchmarks.
+
+NIMA's cognitive layers (affect, synthesis) aren't tested by R@K benchmarks. They're tested by the **emotional_synthesis** and **personal_continuity** benchmarks — which require human judgment.
+
+This is NIMA's frontier. Push there.

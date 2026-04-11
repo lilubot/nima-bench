@@ -1,0 +1,6 @@
+NIMA Proper Benchmark | 500 items | top_k=20 | rerank=True
+Test DB: /var/folders/6x/k9_0jzc153q11w_tqbfnjxjc0000gn/T/nima_bench_1775747258.db
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [  1/500] ✅ f1=0.50 single-session-u What degree did I graduate with?         [eta 200.3m]
+[reranker] No DeepInfra API key — cross-encoder disabled, will fall back to RRF
+  [  2/500] ✅ f1=0.75 single-session-u How long is my daily commute to work?    [eta 196.7m]

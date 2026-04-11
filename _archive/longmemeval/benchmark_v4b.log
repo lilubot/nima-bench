@@ -1,0 +1,12 @@
+LongMemEval v4b | 50 items | gemma4:latest | RRF(5-signal)
+Traceback (most recent call last):
+  File "/Users/lilu/.openclaw/workspace/nima-bench/longmemeval/eval_v4_single_db.py", line 193, in <module>
+    main()
+    ~~~~^^
+  File "/Users/lilu/.openclaw/workspace/nima-bench/longmemeval/eval_v4_single_db.py", line 180, in main
+    clear_item(db_path, qid)  # Clean for next item
+    ~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/Users/lilu/.openclaw/workspace/nima-bench/longmemeval/eval_v4_single_db.py", line 109, in clear_item
+    db.execute(f"DELETE FROM memory_nodes WHERE id IN ({placeholders})", ids)
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.DatabaseError: database disk image is malformed

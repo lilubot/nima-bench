@@ -1,0 +1,64 @@
+NIMA Proper Benchmark | 50 items | top_k=20 | rerank=False
+Test DB: /var/folders/6x/k9_0jzc153q11w_tqbfnjxjc0000gn/T/nima_bench_1775708157.db
+  [  1/50] ❌ f1=0.00 single-session-u What degree did I graduate with?         [eta 14.8m]
+  [  2/50] ❌ f1=0.00 single-session-u How long is my daily commute to work?    [eta 16.6m]
+  [  3/50] ❌ f1=0.00 single-session-u Where did I redeem a $5 coupon on coffee [eta 16.9m]
+  [  4/50] ❌ f1=0.00 single-session-u What play did I attend at the local comm [eta 16.6m]
+  [  5/50] ✅ f1=0.00 single-session-u What is the name of the playlist I creat [eta 16.6m]
+  [  6/50] ✅ f1=0.00 single-session-u What was my last name before I changed i [eta 15.9m]
+  [  7/50] ❌ f1=0.00 single-session-u Where do I take yoga classes?            [eta 15.0m]
+  [  8/50] ✅ f1=0.67 single-session-u What color did I repaint my bedroom wall [eta 14.4m]
+  [  9/50] ❌ f1=0.00 single-session-u When did I volunteer at the local animal [eta 13.9m]
+  [ 10/50] ❌ f1=0.40 single-session-u Where did I buy my new tennis racket fro [eta 13.5m]
+  [ 11/50] ❌ f1=0.00 single-session-u What was my previous occupation?         [eta 13.0m]
+  [ 12/50] ❌ f1=0.00 single-session-u How much did I spend on a designer handb [eta 12.8m]
+  [ 13/50] ❌ f1=0.00 single-session-u How many playlists do I have on Spotify? [eta 12.6m]
+  [ 14/50] ✅ f1=0.40 single-session-u Where did I attend for my study abroad p [eta 12.3m]
+  [ 15/50] ❌ f1=0.00 single-session-u What was the discount I got on my first  [eta 11.8m]
+  [ 16/50] ✅ f1=0.50 single-session-u How long did it take me to assemble the  [eta 11.4m]
+  [ 17/50] ✅ f1=0.57 single-session-u What did I buy for my sister's birthday  [eta 11.0m]
+  [ 18/50] ❌ f1=0.00 single-session-u What speed is my new internet plan?      [eta 10.7m]
+  [ 19/50] ✅ f1=0.67 single-session-u How many shirts did I pack for my 5-day  [eta 10.4m]
+  [ 20/50] ❌ f1=0.00 single-session-u What was my previous stance on spiritual [eta 9.9m]
+  [ 21/50] ✅ f1=0.00 single-session-u What brand are my favorite running shoes [eta 9.6m]
+  [ 22/50] ❌ f1=0.20 single-session-u What certification did I complete last m [eta 9.3m]
+  [ 23/50] ❌ f1=0.00 single-session-u How many bikes do I own?                 [eta 9.0m]
+  [ 24/50] ❌ f1=0.00 single-session-u What breed is my dog?                    [eta 8.7m]
+  [ 25/50] ❌ f1=0.00 single-session-u How many largemouth bass did I catch on  [eta 8.3m]
+  [ 26/50] ❌ f1=0.00 single-session-u How many amateur comedians did I watch p [eta 7.9m]
+  [ 27/50] ✅ f1=0.00 single-session-u What is the name of my cat?              [eta 7.6m]
+  [ 28/50] ❌ f1=0.00 single-session-u How old was I when my grandma gave me th [eta 7.3m]
+  [ 29/50] ✅ f1=0.00 single-session-u What is my preferred gin-to-vermouth rat [eta 7.0m]
+  [ 30/50] ❌ f1=0.00 single-session-u How much RAM did I upgrade my laptop to? [eta 6.7m]
+  [ 31/50] ❌ f1=0.14 single-session-u How much is the painting of a sunset wor [eta 6.3m]
+  [ 32/50] ❌ f1=0.00 single-session-u Where did I attend my cousin's wedding?  [eta 6.0m]
+  [ 33/50] ❌ f1=0.00 single-session-u Where did I complete my Bachelor's degre [eta 5.7m]
+  [ 34/50] ✅ f1=0.50 single-session-u How long did it take to move to the new  [eta 5.4m]
+  [ 35/50] ✅ f1=0.67 single-session-u What type of cocktail recipe did I try l [eta 5.0m]
+  [ 36/50] ✅ f1=0.15 single-session-u What type of rice is my favorite?        [eta 4.7m]
+  [ 37/50] ❌ f1=0.00 single-session-u Who did I have a conversation with about [eta 4.3m]
+  [ 38/50] ✅ f1=0.00 single-session-u Where did I buy my new bookshelf from?   [eta 4.0m]
+  [ 39/50] ❌ f1=0.00 single-session-u What time do I stop checking work emails [eta 3.7m]
+  [ 40/50] ✅ f1=0.00 single-session-u How many copies of my favorite artist's  [eta 3.3m]
+  [ 41/50] ✅ f1=0.00 single-session-u How long have I been collecting vintage  [eta 3.0m]
+  [ 42/50] ❌ f1=0.00 single-session-u Where did I go on a week-long trip with  [eta 2.7m]
+  [ 43/50] ❌ f1=0.00 single-session-u What did I bake for my niece's birthday  [eta 2.3m]
+  [ 44/50] ❌ f1=0.00 single-session-u What is the name of the music streaming  [eta 2.0m]
+  [ 45/50] ✅ f1=0.00 single-session-u How long did I wait for the decision on  [eta 1.7m]
+  [ 46/50] ❌ f1=0.00 single-session-u What type of action figure did I buy fro [eta 1.3m]
+  [ 47/50] ❌ f1=0.00 single-session-u How long was I in Japan for?             [eta 1.0m]
+  [ 48/50] ✅ f1=0.50 single-session-u Where did I attend the Imagine Dragons c [eta 0.7m]
+  [ 49/50] ✅ f1=0.00 single-session-u How much screen time have I been averagi [eta 0.3m]
+  [ 50/50] ❌ f1=0.25 single-session-u What type of bulb did I replace in my be [eta 0.0m]
+
+============================================================
+Step 1 Results (50 items)
+  Pass@20: 19/50 = 38.0%
+  Mean F1: 0.112
+  Total time: 998s
+============================================================
+
+⚠️  QUALITY GATE FAILED: 38.0% < 55%
+Recommendation: A/B test bge-large embeddings
+
+Saved: results_spatial_v2_50.json
