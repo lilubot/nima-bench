@@ -1,0 +1,7 @@
+# Benchmark-harness deps. NIMA itself is expected at
+# ~/.openclaw/workspace/nima-core and pulls its own runtime deps; the
+# synthetic/emotional/continuity benchmarks import it, the speed benchmark
+# and the tests are self-contained.
+numpy>=1.24
+sqlite-vec>=0.1.9
+pytest>=7.0

@@ -8,20 +8,27 @@ Tests pure RETRIEVAL quality (like MemPalace's LongMemEval):
 
 This is the "raw retrieval" layer — independent of LLM synthesis.
 """
+from __future__ import annotations
+
 import argparse
 import json
 import sqlite3
 import sys
 from datetime import datetime
 from dataclasses import dataclass, asdict
-from datetime import datetime
 from pathlib import Path
 from typing import List, Tuple, Optional
 
 sys.path.insert(0, str(Path.home() / ".openclaw/workspace/nima-core"))
 
-from nima_core.cognition.rrf_retriever import RRFRetriever
-from nima_core.config import NIMA_DB_PATH
+try:
+    from nima_core.cognition.rrf_retriever import RRFRetriever
+    from nima_core.config import NIMA_DB_PATH
+    from nima_core.mcp_server.namespace_resolver import NAMESPACE_ADMIN_ALL
+except ImportError:  # keep module + pure metrics importable without the NIMA stack
+    RRFRetriever = None
+    NIMA_DB_PATH = None
+    NAMESPACE_ADMIN_ALL = None
 
 
 # ── Manual Test Questions ──────────────────────────────────────────────────
@@ -33,9 +40,6 @@ class RetrievalTest:
     answer_keywords: List[str]  # Words that should appear in retrieved memories
     session_context: str  # Brief context for what we're testing
     difficulty: str  # easy | medium | hard
-
-
-from dataclasses import dataclass
 
 
 TESTS = [
@@ -131,9 +135,23 @@ def check_keywords_in_memories(memories: List[str], keywords: List[str]) -> Tupl
     return found, missing
 
 
-def run_retrieval_test(test: RetrievalTest, retriever: RRFRetriever, top_k: int = 20) -> RetrievalResult:
+def first_hit_rank(ranked_texts: List[str], keywords: List[str]) -> Optional[int]:
+    """1-indexed rank of the first text containing any keyword, else None.
+
+    Rank-aware proxy for R@K: ``ranked_texts`` must be in retrieval order.
+    Case-insensitive substring match.
+    """
+    kws = [k.lower() for k in keywords]
+    for i, text in enumerate(ranked_texts):
+        low = text.lower()
+        if any(k in low for k in kws):
+            return i + 1
+    return None
+
+
+def run_retrieval_test(test: RetrievalTest, retriever: RRFRetriever, top_k: int = 20, namespaces=None) -> RetrievalResult:
     """Run a single retrieval test."""
-    retrieved = retriever.retrieve(test.question, top_k=top_k)
+    retrieved = retriever.retrieve(test.question, namespaces=namespaces, top_k=top_k)
     
     # Get memory texts
     conn = sqlite3.connect(NIMA_DB_PATH)
@@ -153,17 +171,16 @@ def run_retrieval_test(test: RetrievalTest, retriever: RRFRetriever, top_k: int 
     
     found, missing = check_keywords_in_memories(memories, test.answer_keywords)
     
-    recall_at_1 = found and retrieved and len(memories) >= 1
-    recall_at_5 = bool(found) and len(retrieved) >= 5
-    recall_at_10 = bool(found) and len(retrieved) >= 10
-    recall_at_20 = bool(found) and len(retrieved) >= 20
-    
-    # MRR
-    mrr = 0.0
-    for i, mem_text in enumerate(memories):
-        if any(kw.lower() in mem_text.lower() for kw in test.answer_keywords):
-            mrr = 1.0 / (i + 1)
-            break
+    # Rank-based R@K: position (1-indexed) of the first retrieved memory
+    # whose text contains any answer keyword. The old code checked how many
+    # results came back (len >= K), not their rank — so with top_k=20 every
+    # R@K collapsed to the same value. This measures actual rank.
+    hit_rank = first_hit_rank(memories, test.answer_keywords)
+    recall_at_1 = hit_rank is not None and hit_rank <= 1
+    recall_at_5 = hit_rank is not None and hit_rank <= 5
+    recall_at_10 = hit_rank is not None and hit_rank <= 10
+    recall_at_20 = hit_rank is not None and hit_rank <= 20
+    mrr = 1.0 / hit_rank if hit_rank is not None else 0.0
     
     conn.close()
     
@@ -185,6 +202,12 @@ def run_synthetic_benchmark(tests: List[RetrievalTest] = None, top_k: int = 20, 
     """Run the full synthetic retrieval benchmark."""
     if tests is None:
         tests = TESTS
+    if RRFRetriever is None or NIMA_DB_PATH is None:
+        raise RuntimeError(
+            "NIMA is not importable — expected nima-core at "
+            "~/.openclaw/workspace/nima-core. The synthetic benchmark runs "
+            "against the live NIMA DB."
+        )
     
     print("=" * 60)
     print("NIMA SYNTHETIC R@K BENCHMARK")
@@ -205,7 +228,7 @@ def run_synthetic_benchmark(tests: List[RetrievalTest] = None, top_k: int = 20, 
     
     for i, test in enumerate(tests):
         print(f"[{i+1}/{len(tests)}] {test.question[:50]}...")
-        result = run_retrieval_test(test, retriever, top_k=top_k)
+        result = run_retrieval_test(test, retriever, top_k=top_k, namespaces={NAMESPACE_ADMIN_ALL})
         results.append(result)
         
         r1 = "✓" if result.recall_at_1 else "✗"

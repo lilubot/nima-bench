@@ -158,8 +158,18 @@ def run_continuity_benchmark(nima_recall_func=None, output: str = None):
     print("CONTINUITY BENCHMARK COMPLETE")
     print("=" * 60)
     
-    if all(r.overall > 0 for r in results):
-        print(f"\nOverall Continuity Score: {sum(r.overall for r in results) / len(results):.1f}/5.0")
+    # ContinuityResult has consistency/accuracy/depth scores — not `overall`.
+    # Referencing r.overall raised AttributeError on every run.
+    rated = [r for r in results
+             if r.consistency_score or r.accuracy_score or r.depth_score]
+    if rated:
+        def _avg(field: str) -> float:
+            return sum(getattr(r, field) for r in rated) / len(rated)
+        consistency, accuracy, depth = _avg("consistency_score"), _avg("accuracy_score"), _avg("depth_score")
+        print(f"\nOverall Continuity Score: {(consistency + accuracy + depth) / 3:.1f}/5.0")
+        print(f"  Consistency: {consistency:.1f}/5")
+        print(f"  Accuracy:    {accuracy:.1f}/5")
+        print(f"  Depth:       {depth:.1f}/5")
     else:
         print("\nNot yet rated. Connect to NIMA for actual responses.")
     

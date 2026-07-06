@@ -1,11 +1,11 @@
 # NIMA Benchmark Suite
 
-Four benchmarks covering different aspects of NIMA's cognitive architecture.
+Five benchmarks covering different aspects of NIMA's cognitive architecture.
 
 ## Benchmarks
 
 ### 1. `synthetic/` — R@K Retrieval Quality (MemPalace-style)
-**What it tests:** Pure retrieval — "is the correct memory in top K?"  
+**What it tests:** Keyword-proxy retrieval against the **live** production DB — "does a top-K memory mention the answer words?" (rank-aware). For reproducible, gold-ID R@K see §1b.  
 **Metrics:** Recall@1, Recall@5, Recall@10, Recall@20, MRR  
 **Independent of:** LLM synthesis, emotional context  
 **Why it matters:** Foundation layer — if retrieval fails, nothing else works
@@ -14,6 +14,17 @@ Run:
 ```bash
 cd ~/.openclaw/workspace/PROJECTS/nima-bench
 python3 -c "from synthetic.benchmark import TESTS, run_synthetic_benchmark; run_synthetic_benchmark()"
+```
+
+### 1b. `synthetic/gold.py` — Gold-ID R@K (reproducible)
+**What it tests:** The same question as §1, done correctly — builds a fixed, self-contained corpus in a throwaway NIMA DB, embeds it with the real `nomic-embed-text`, runs the real `RRFRetriever`, and scores against **known gold memory IDs**.  
+**Metrics:** Recall@1/5/10/20, MRR — deterministic, isolated from whatever is in production.  
+**Why it matters:** §1's keyword-substring proxy inflates recall (any memory mentioning a keyword counts) and shifts with your live corpus. This measures whether the *one* correct memory lands in the top K.  
+**Requires:** Ollama running with `nomic-embed-text`.
+
+Run:
+```bash
+python3 synthetic/gold.py --top-k 20
 ```
 
 ### 2. `speed_benchmark/` — SQLite vec Extension Performance

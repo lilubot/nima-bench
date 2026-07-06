@@ -26,14 +26,14 @@ from pathlib import Path
 
 # All benchmarks are self-contained — import and run
 
-def run_speed(output_dir: str = None):
+def run_speed(output_dir: str = None, scales=None):
     """Run retrieval speed benchmark."""
     from speed_benchmark.benchmark import run_speed_benchmark
     print("\n" + "█" * 60)
     print("█ SPEED BENCHMARK")
     print("█" * 60)
     out = f"{output_dir}/speed_results.json" if output_dir else None
-    return run_speed_benchmark(scales=[1000, 10000, 100000], output=out)
+    return run_speed_benchmark(scales=scales or [1000, 10000, 100000], output=out)
 
 
 def run_synthetic(output_dir: str = None):
@@ -44,6 +44,16 @@ def run_synthetic(output_dir: str = None):
     print("█" * 60)
     out = f"{output_dir}/synthetic_results.json" if output_dir else None
     return run_synthetic_benchmark(output=out)
+
+
+def run_gold(output_dir: str = None):
+    """Run gold-ID R@K benchmark (reproducible corpus, real retriever)."""
+    from synthetic.gold import run_gold_benchmark
+    print("\n" + "█" * 60)
+    print("█ GOLD-ID R@K BENCHMARK")
+    print("█" * 60)
+    out = f"{output_dir}/gold_results.json" if output_dir else None
+    return run_gold_benchmark(output=out)
 
 
 def run_emotional(output_dir: str = None, interactive: bool = True):
@@ -58,6 +68,7 @@ def run_emotional(output_dir: str = None, interactive: bool = True):
         try:
             from nima_core.cognition.rrf_retriever import RRFRetriever
             from nima_core.config import NIMA_DB_PATH
+            from nima_core.mcp_server.namespace_resolver import NAMESPACE_ADMIN_ALL
             import sqlite3
             
             retriever = RRFRetriever()
@@ -65,7 +76,7 @@ def run_emotional(output_dir: str = None, interactive: bool = True):
             
             def nima_recall(query: str) -> tuple[str, list]:
                 """Query NIMA and return (response, memory_ids)."""
-                results = retriever.retrieve(query, top_k=5)
+                results = retriever.retrieve(query, namespaces={NAMESPACE_ADMIN_ALL}, top_k=5)
                 ids = [mid for mid, _ in results]
                 
                 # Get memory texts
@@ -103,13 +114,14 @@ def run_continuity(output_dir: str = None, interactive: bool = True):
         try:
             from nima_core.cognition.rrf_retriever import RRFRetriever
             from nima_core.config import NIMA_DB_PATH
+            from nima_core.mcp_server.namespace_resolver import NAMESPACE_ADMIN_ALL
             import sqlite3
             
             retriever = RRFRetriever()
             conn = sqlite3.connect(NIMA_DB_PATH)
             
             def nima_recall(query: str) -> str:
-                results = retriever.retrieve(query, top_k=5)
+                results = retriever.retrieve(query, namespaces={NAMESPACE_ADMIN_ALL}, top_k=5)
                 ids = [mid for mid, _ in results]
                 if ids:
                     placeholders = ','.join('?' * len(ids))
@@ -171,9 +183,12 @@ if __name__ == "__main__":
     parser.add_argument("--interactive", action="store_true", default=True, help="Interactive mode (connect to NIMA)")
     parser.add_argument("--output", type=str, default=None, help="Output directory for results")
     parser.add_argument("--list", action="store_true", help="List all benchmarks and exit")
+    parser.add_argument("--gold", action="store_true", help="Run gold-ID R@K benchmark (reproducible corpus)")
+    parser.add_argument("--scales", type=int, nargs="+", default=None,
+                        help="Memory scales for the speed benchmark (default: 1000 10000 100000)")
     args = parser.parse_args()
     
-    if args.list or (not any([args.speed, args.synthetic, args.emotional, args.continuity, args.all])):
+    if args.list or (not any([args.speed, args.synthetic, args.gold, args.emotional, args.continuity, args.all])):
         print_summary()
         sys.exit(0)
     
@@ -184,7 +199,7 @@ if __name__ == "__main__":
     
     if args.all or args.speed:
         try:
-            all_results["speed"] = run_speed(args.output)
+            all_results["speed"] = run_speed(args.output, args.scales)
         except Exception as e:
             print(f"  ❌ Speed benchmark failed: {e}")
     
@@ -193,6 +208,12 @@ if __name__ == "__main__":
             all_results["synthetic"] = run_synthetic(args.output)
         except Exception as e:
             print(f"  ❌ Synthetic benchmark failed: {e}")
+
+    if args.all or args.gold:
+        try:
+            all_results["gold"] = run_gold(args.output)
+        except Exception as e:
+            print(f"  ❌ Gold benchmark failed: {e}")
     
     if args.all or args.emotional:
         try:
