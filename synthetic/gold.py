@@ -3,20 +3,26 @@ NIMA Gold-ID R@K Benchmark — reproducible retrieval quality.
 
 Unlike ``synthetic/benchmark.py`` (keyword-substring proxy against the live
 production DB), this builds a FIXED, self-contained corpus in a throwaway
-NIMA database, embeds it with the real ``nomic-embed-text`` model, and runs
-the real ``RRFRetriever``. Relevance is scored against KNOWN gold memory IDs
-— the correct definition of Recall@K — so results are deterministic and
-isolate retrieval quality from whatever happens to be in production.
+NIMA database, embeds it with the real embedder, and runs the real
+``RRFRetriever``. Relevance is scored against KNOWN gold memory IDs — the
+correct definition of Recall@K — so results are deterministic and isolate
+retrieval quality from whatever happens to be in production.
 
-The keyword proxy answers "does a retrieved memory mention the right words?"
-(inflated by common words, blind to which memory is actually correct). This
-answers "is the ONE correct memory ranked in the top K?".
+The corpus is adversarial by design: within each topic cluster, near-duplicate
+distractors share vocabulary with the gold memory but answer a DIFFERENT
+question, so keyword overlap alone loses. Question tiers: easy/medium/hard plus
+``adversarial`` (lexical traps, paraphrase with no shared words, contrast/
+negation, and multi-hop). Multi-hop questions set ``mode="all"``: every gold id
+must land in the top K, not just the first. This gives the metric real headroom
+to A/B embedding models and to catch retrieval regressions.
 
 Requires: nima-core importable at ~/.openclaw/workspace/nima-core AND Ollama
-running with nomic-embed-text pulled.
+running with the embedder pulled (nomic-embed-text by default).
 
     python3 synthetic/gold.py --top-k 20
-    python3 synthetic/gold.py --keep-db        # keep the throwaway DB for inspection
+    python3 synthetic/gold.py --keep-db                       # keep throwaway DB
+    python3 synthetic/gold.py --model nomic-embed-text:v1.5   # A/B a 768-dim model
+    python3 synthetic/gold.py --min-mrr 0.75                  # CI gate
 """
 from __future__ import annotations
 
@@ -49,7 +55,8 @@ class Memory:
 class Question:
     q: str
     gold: List[str]      # memory keys that correctly answer the question
-    difficulty: str      # easy | medium | hard
+    difficulty: str      # easy | medium | hard | adversarial
+    mode: str = "any"    # "any": first gold in top-K; "all": every gold in top-K
 
 
 # Verbatim first-person memories. Within each topic cluster the distractors
@@ -105,6 +112,20 @@ CORPUS: List[Memory] = [
     Memory("nima_purpose", "NIMA exists to give an AI agent persistent memory so it stops waking up a stranger every session."),
     Memory("nima_somni", "SOMNI is NIMA's dream engine that consolidates high-uncertainty memories overnight."),
     Memory("nima_fed", "NIMA federation lets a leaf node sync memories up to a shared hub over the tailnet."),
+    # ── hardening: adversarial near-duplicates & multi-hop bridges ───────────
+    # Each shares heavy vocabulary with a gold above but answers a different Q.
+    Memory("auth_expiry", "Our API JWT bearer tokens expire after fifteen minutes and the client silently refreshes them."),
+    Memory("auth_ratelimit", "The API authentication layer also enforces a rate limit of sixty requests per key each minute."),
+    Memory("embed_dim768", "Every embedding vector we store is exactly 768 floats wide, so any replacement model must match that width."),
+    Memory("embed_cache", "Embeddings are cached by text hash so we never pay to embed the same memory twice."),
+    Memory("db_wal", "The unified SQLite database runs in WAL mode so a reader never blocks the writer consolidating memory."),
+    Memory("db_backup", "We snapshot the SQLite file to a dated backup before every schema migration."),
+    Memory("run_race", "I signed up for a half marathon in the fall and the training plan honestly scares me."),
+    Memory("run_injury", "I had to skip my morning runs for two weeks after tweaking my knee on a curb."),
+    Memory("maine_lobster", "The best part of that week away was the lobster shack we found a mile down the coast road."),
+    Memory("melissa_job", "Melissa is a pediatric nurse who works three twelve-hour shifts a week."),
+    Memory("friend_run", "Sam and I started meeting up to run together on Saturday mornings when our schedules allow."),
+    Memory("nima_generic", "The whole reason I built a memory layer at all was so the assistant would stop forgetting me."),
 ]
 
 QUESTIONS: List[Question] = [
@@ -122,6 +143,19 @@ QUESTIONS: List[Question] = [
     Question("What kind of car do I drive?", ["car_truck"], "easy"),
     Question("What is the point of NIMA?", ["nima_purpose"], "medium"),
     Question("What do you know about my kids' schedules?", ["fam_kids"], "hard"),
+    # ── hardening tier: adversarial / paraphrase / contrast / multi-hop ──────
+    Question("How long are our API tokens good for before they refresh?", ["auth_expiry"], "adversarial"),
+    Question("How wide does a replacement embedding model have to be?", ["embed_dim768"], "adversarial"),
+    Question("Why does a read never block a write in our storage?", ["db_wal"], "adversarial"),
+    Question("Where did the family unwind beside the water the summer before?", ["travel_maine"], "adversarial"),
+    Question("What keeps jolting me awake in the small hours?", ["health_sleep"], "adversarial"),
+    Question("What am I quietly itching to build to feel creative again?", ["work_sidegig"], "adversarial"),
+    Question("Which auth option did we turn down for being too stateful?", ["auth_session"], "adversarial"),
+    Question("Which embedding upgrade did we try but not adopt?", ["embed_bge"], "adversarial"),
+    Question("What do Sam and I do together on weekend mornings now?", ["friend_run"], "adversarial"),
+    Question("Give me the whole picture of my immediate family.", ["fam_melissa", "fam_kids", "fam_teen"], "adversarial", mode="all"),
+    Question("What database runs on the machine my leaf node syncs up to?", ["nima_fed", "db_pgvector"], "adversarial", mode="all"),
+    Question("What does my wife do for a living?", ["fam_melissa", "melissa_job"], "adversarial", mode="all"),
 ]
 
 
@@ -139,6 +173,14 @@ def gold_hit_rank(ranked_ids: List[int], gold_ids) -> Optional[int]:
 def recall_at_k(hit_rank: Optional[int], k: int) -> bool:
     """True iff a gold id landed within the top ``k`` results."""
     return hit_rank is not None and hit_rank <= k
+
+
+def covered_at_k(ranked_ids: List[int], gold_ids, k: int) -> bool:
+    """True iff EVERY gold id is within the top ``k`` (multi-hop coverage)."""
+    gold = set(gold_ids)
+    if not gold:
+        return False
+    return gold.issubset(set(ranked_ids[:k]))
 
 
 # ── Corpus build ─────────────────────────────────────────────────────────────
@@ -193,6 +235,11 @@ def build_corpus(db_path: str) -> Dict[str, int]:
     conn = get_unified_conn(db_path)  # creates the full schema
 
     embeddings = _embed_direct([m.text for m in CORPUS])
+    if embeddings and len(embeddings[0]) != 768:
+        raise RuntimeError(
+            f"embedder emits {len(embeddings[0])}-dim vectors but memories_vec is "
+            "float[768]; cross-dim A/B needs the vec0 dim changed in nima_core."
+        )
     key_to_id: Dict[str, int] = {}
     ts = int(_time.time() * 1000)
     try:
@@ -217,8 +264,12 @@ def build_corpus(db_path: str) -> Dict[str, int]:
 _KS = (1, 5, 10, 20)
 
 
-def run_gold_benchmark(top_k: int = 20, output: Optional[str] = None, keep_db: bool = False):
+def run_gold_benchmark(top_k: int = 20, output: Optional[str] = None, keep_db: bool = False, model: Optional[str] = None, min_mrr: Optional[float] = None):
     from nima_core.cognition.rrf_retriever import RRFRetriever
+    if model:
+        import nima_core.embeddings as _emb
+        _emb.EMBEDDING_MODEL = model
+        print(f"embedder override -> {model}")
 
     print("=" * 60)
     print("NIMA GOLD-ID R@K BENCHMARK")
@@ -242,11 +293,15 @@ def run_gold_benchmark(top_k: int = 20, output: Optional[str] = None, keep_db: b
             ranked_ids = [mid for mid, _ in ranked]
             hit_rank = gold_hit_rank(ranked_ids, gold_ids)
 
-            flags = {k: recall_at_k(hit_rank, k) for k in _KS}
+            if question.mode == "all":
+                flags = {k: covered_at_k(ranked_ids, gold_ids, k) for k in _KS}
+            else:
+                flags = {k: recall_at_k(hit_rank, k) for k in _KS}
             mrr = 1.0 / hit_rank if hit_rank is not None else 0.0
             results.append({
                 "question": question.q,
                 "difficulty": question.difficulty,
+                "mode": question.mode,
                 "gold_ids": gold_ids,
                 "hit_rank": hit_rank,
                 "recall": flags,
@@ -274,9 +329,14 @@ def run_gold_benchmark(top_k: int = 20, output: Optional[str] = None, keep_db: b
     mrr_avg = sum(r["mrr"] for r in results) / n
     summary["mrr"] = mrr_avg
     print(f"MRR:      {mrr_avg:.3f}")
+    if min_mrr is not None:
+        summary["min_mrr"] = min_mrr
+        summary["passed"] = mrr_avg >= min_mrr
+        verdict = "PASS" if summary["passed"] else "FAIL"
+        print(f"\nGate: mean MRR {mrr_avg:.3f} vs min {min_mrr:.3f} -> {verdict}")
 
     print("\nBy difficulty (R@10):")
-    for diff in ("easy", "medium", "hard"):
+    for diff in ("easy", "medium", "hard", "adversarial"):
         rows = [r for r in results if r["difficulty"] == diff]
         if rows:
             r10 = sum(1 for r in rows if r["recall"][10]) / len(rows)
@@ -296,5 +356,12 @@ if __name__ == "__main__":
     parser.add_argument("--top-k", type=int, default=20)
     parser.add_argument("--output", type=str, default=None)
     parser.add_argument("--keep-db", action="store_true", help="Keep the throwaway corpus DB")
+    parser.add_argument("--model", type=str, default=None,
+                        help="Override embedder for A/B (same 768-dim only, e.g. nomic-embed-text:v1.5)")
+    parser.add_argument("--min-mrr", type=float, default=None,
+                        help="CI gate: exit non-zero if mean MRR < this")
     args = parser.parse_args()
-    run_gold_benchmark(top_k=args.top_k, output=args.output, keep_db=args.keep_db)
+    out = run_gold_benchmark(top_k=args.top_k, output=args.output, keep_db=args.keep_db,
+                             model=args.model, min_mrr=args.min_mrr)
+    if args.min_mrr is not None and not out["summary"].get("passed", True):
+        sys.exit(1)

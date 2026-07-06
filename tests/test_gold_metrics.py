@@ -8,7 +8,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from synthetic.gold import CORPUS, QUESTIONS, gold_hit_rank, recall_at_k
+from synthetic.gold import CORPUS, QUESTIONS, covered_at_k, gold_hit_rank, recall_at_k
 
 
 # ── metric ───────────────────────────────────────────────────────────────────
@@ -64,4 +64,35 @@ def test_every_gold_key_exists():
 
 
 def test_difficulties_valid():
-    assert all(q.difficulty in {"easy", "medium", "hard"} for q in QUESTIONS)
+    assert all(q.difficulty in {"easy", "medium", "hard", "adversarial"} for q in QUESTIONS)
+
+
+# ── multi-hop coverage metric + mode integrity ───────────────────────────────
+
+def test_covered_at_k_all_present():
+    assert covered_at_k([3, 1, 2, 9], [1, 2, 3], 4) is True
+
+
+def test_covered_at_k_one_missing():
+    assert covered_at_k([3, 1, 9], [1, 2, 3], 3) is False
+
+
+def test_covered_at_k_respects_k():
+    # gold id 2 sits at rank 4, so it is covered at k=4 but not k=3
+    assert covered_at_k([1, 3, 9, 2], [1, 2], 4) is True
+    assert covered_at_k([1, 3, 9, 2], [1, 2], 3) is False
+
+
+def test_covered_at_k_empty_gold_is_false():
+    assert covered_at_k([1, 2, 3], [], 3) is False
+
+
+def test_modes_valid():
+    assert all(q.mode in {"any", "all"} for q in QUESTIONS)
+
+
+def test_all_mode_questions_are_multi_gold():
+    # a mode="all" question with a single gold would be pointless
+    for q in QUESTIONS:
+        if q.mode == "all":
+            assert len(q.gold) >= 2, f"{q.q!r} is mode=all but has <2 gold keys"

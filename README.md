@@ -16,16 +16,21 @@ cd ~/.openclaw/workspace/PROJECTS/nima-bench
 python3 -c "from synthetic.benchmark import TESTS, run_synthetic_benchmark; run_synthetic_benchmark()"
 ```
 
-### 1b. `synthetic/gold.py` — Gold-ID R@K (reproducible)
-**What it tests:** The same question as §1, done correctly — builds a fixed, self-contained corpus in a throwaway NIMA DB, embeds it with the real `nomic-embed-text`, runs the real `RRFRetriever`, and scores against **known gold memory IDs**.  
-**Metrics:** Recall@1/5/10/20, MRR — deterministic, isolated from whatever is in production.  
-**Why it matters:** §1's keyword-substring proxy inflates recall (any memory mentioning a keyword counts) and shifts with your live corpus. This measures whether the *one* correct memory lands in the top K.  
-**Requires:** Ollama running with `nomic-embed-text`.
+### 1b. `synthetic/gold.py` — Gold-ID R@K (reproducible, adversarial)
+**What it tests:** The same question as §1, done correctly — builds a fixed, self-contained corpus in a throwaway NIMA DB, embeds it with the real embedder, runs the real `RRFRetriever`, and scores against **known gold memory IDs**.  
+**Corpus is adversarial by design:** within each topic cluster, near-duplicate distractors share vocabulary with the gold memory but answer a *different* question, so keyword overlap alone loses. Question tiers: easy/medium/hard plus **`adversarial`** (lexical traps, paraphrase with no shared words, contrast/negation, multi-hop). Multi-hop questions set `mode="all"` — **every** gold id must land in the top K, not just the first.  
+**Metrics:** Recall@1/5/10/20, MRR, per-difficulty R@10 — deterministic, isolated from whatever is in production.  
+**Baseline** (nomic-embed-text, 48-memory corpus, 26 questions): R@1 ≈ 77%, R@5/10/20 ≈ 88%, MRR ≈ 0.88; the `adversarial` tier sits at ~75% R@10 while easy/medium/hard stay at 100% — that gap is the headroom this gate exists to move.  
+**Why it matters:** §1's keyword-substring proxy inflates recall (any memory mentioning a keyword counts) and shifts with your live corpus. This measures whether the *right* memory (or *all* required memories) land in the top K — with enough headroom to A/B embedding models and catch retrieval regressions.  
+**Requires:** Ollama running with the embedder pulled (`nomic-embed-text` by default).
 
 Run:
 ```bash
 python3 synthetic/gold.py --top-k 20
+python3 synthetic/gold.py --min-mrr 0.75                  # CI gate: non-zero exit if mean MRR drops
+python3 synthetic/gold.py --model nomic-embed-text:v1.5   # A/B a 768-dim embedder
 ```
+> A/B is limited to **768-dim** models: `memories_vec` is `vec0(… float[768])`, so a different-width model (e.g. `bge-m3` at 1024) fails loud until that schema dim is changed in nima-core.
 
 ### 2. `speed_benchmark/` — SQLite vec Extension Performance
 **What it tests:** How fast does NIMA retrieve at scale?  
