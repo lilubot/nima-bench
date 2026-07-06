@@ -21,13 +21,14 @@ running with the embedder pulled (nomic-embed-text by default).
 
     python3 synthetic/gold.py --top-k 20
     python3 synthetic/gold.py --keep-db                       # keep throwaway DB
-    python3 synthetic/gold.py --model nomic-embed-text:v1.5   # A/B a 768-dim model
+    python3 synthetic/gold.py --model bge-m3                  # A/B a different embedder (auto-probes dim)
     python3 synthetic/gold.py --min-mrr 0.75                  # CI gate
 """
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import shutil
 import struct
 import sys
@@ -223,6 +224,21 @@ def _embed_direct(texts: List[str], timeout: float = 60.0) -> List[List[float]]:
     return out
 
 
+def _probe_embed_dim(model: str) -> int:
+    """One-token probe against Ollama so --model auto-detects its width."""
+    base = os.environ.get("NIMA_OLLAMA_BASE_URL", "http://127.0.0.1:11434")
+    payload = json.dumps({"model": model, "prompt": "probe"}).encode()
+    req = urllib.request.Request(
+        f"{base}/api/embeddings", data=payload,
+        headers={"Content-Type": "application/json"}, method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=60) as resp:
+        vec = json.loads(resp.read()).get("embedding") or []
+    if not vec:
+        raise RuntimeError(f"probe embed for {model!r} returned no vector")
+    return len(vec)
+
+
 def build_corpus(db_path: str) -> Dict[str, int]:
     """Build a fresh NIMA DB from CORPUS. Returns key -> memory_id."""
     from nima_core.storage.unified_db import (
@@ -235,10 +251,11 @@ def build_corpus(db_path: str) -> Dict[str, int]:
     conn = get_unified_conn(db_path)  # creates the full schema
 
     embeddings = _embed_direct([m.text for m in CORPUS])
-    if embeddings and len(embeddings[0]) != 768:
+    from nima_core.embeddings import EMBEDDING_DIM
+    if embeddings and len(embeddings[0]) != EMBEDDING_DIM:
         raise RuntimeError(
-            f"embedder emits {len(embeddings[0])}-dim vectors but memories_vec is "
-            "float[768]; cross-dim A/B needs the vec0 dim changed in nima_core."
+            f"embedder emits {len(embeddings[0])}-dim vectors but the vec0 table was "
+            f"built at {EMBEDDING_DIM}-dim; pass --dim to match (or omit --model)."
         )
     key_to_id: Dict[str, int] = {}
     ts = int(_time.time() * 1000)
@@ -264,18 +281,22 @@ def build_corpus(db_path: str) -> Dict[str, int]:
 _KS = (1, 5, 10, 20)
 
 
-def run_gold_benchmark(top_k: int = 20, output: Optional[str] = None, keep_db: bool = False, model: Optional[str] = None, min_mrr: Optional[float] = None):
-    from nima_core.cognition.rrf_retriever import RRFRetriever
+def run_gold_benchmark(top_k: int = 20, output: Optional[str] = None, keep_db: bool = False, model: Optional[str] = None, dim: Optional[int] = None, min_mrr: Optional[float] = None):
     if model:
-        import nima_core.embeddings as _emb
-        _emb.EMBEDDING_MODEL = model
-        print(f"embedder override -> {model}")
+        os.environ["NIMA_EMBED_MODEL"] = model
+        os.environ["NIMA_EMBED_DIM"] = str(dim or _probe_embed_dim(model))
+    elif dim:
+        os.environ["NIMA_EMBED_DIM"] = str(dim)
+    from nima_core.cognition.rrf_retriever import RRFRetriever
+    from nima_core.embeddings import EMBEDDING_MODEL, EMBEDDING_DIM
+    if model or dim:
+        print(f"embedder override -> {EMBEDDING_MODEL} ({EMBEDDING_DIM}-dim)")
 
     print("=" * 60)
     print("NIMA GOLD-ID R@K BENCHMARK")
     print("=" * 60)
     print(f"\n{len(QUESTIONS)} questions over a {len(CORPUS)}-memory controlled corpus")
-    print(f"Top-K: {top_k}  |  embedder: nomic-embed-text (real)\n")
+    print(f"Top-K: {top_k}  |  embedder: {EMBEDDING_MODEL} ({EMBEDDING_DIM}-dim)\n")
 
     tmp_dir = Path(tempfile.mkdtemp(prefix="nima_gold_"))
     db_path = str(tmp_dir / "gold.db")
@@ -357,11 +378,13 @@ if __name__ == "__main__":
     parser.add_argument("--output", type=str, default=None)
     parser.add_argument("--keep-db", action="store_true", help="Keep the throwaway corpus DB")
     parser.add_argument("--model", type=str, default=None,
-                        help="Override embedder for A/B (same 768-dim only, e.g. nomic-embed-text:v1.5)")
+                        help="Override embedder for A/B (e.g. bge-m3, nomic-embed-text:v1.5)")
+    parser.add_argument("--dim", type=int, default=None,
+                        help="Embedding width for --model (auto-probed from Ollama if omitted)")
     parser.add_argument("--min-mrr", type=float, default=None,
                         help="CI gate: exit non-zero if mean MRR < this")
     args = parser.parse_args()
     out = run_gold_benchmark(top_k=args.top_k, output=args.output, keep_db=args.keep_db,
-                             model=args.model, min_mrr=args.min_mrr)
+                             model=args.model, dim=args.dim, min_mrr=args.min_mrr)
     if args.min_mrr is not None and not out["summary"].get("passed", True):
         sys.exit(1)
